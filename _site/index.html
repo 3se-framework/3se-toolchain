@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>3SE — Toolchain</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink:          #0d1b2a;
+      --ink-mid:      #2e4057;
+      --ink-light:    #6b7f96;
+      --paper:        #f4f7fb;
+      --paper-warm:   #e8f0f9;
+      --accent:       #1a5faa;
+      --accent-light: #c8ddf2;
+      --rule:         #c5d5e8;
+      --white:        #ffffff;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+      font-size: 17px;
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.2rem 4rem;
+      background: rgba(244, 247, 251, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--rule);
+      animation: fadeDown 0.6s ease both;
+    }
+    .nav-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .nav-logo span { color: var(--accent); }
+    .nav-links {
+      display: flex;
+      gap: 2.5rem;
+      list-style: none;
+    }
+    .nav-links a {
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-mid);
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--accent); }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding-top: 80px;
+    }
+    .hero-left {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 8rem 4rem 8rem 4rem;
+      animation: fadeUp 0.8s 0.2s ease both;
+    }
+    .hero-eyebrow {
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+    .hero-eyebrow::before {
+      content: '';
+      display: inline-block;
+      width: 2rem;
+      height: 1px;
+      background: var(--accent);
+    }
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(3.5rem, 6vw, 6rem);
+      font-weight: 900;
+      line-height: 1.0;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+      margin-bottom: 1.2rem;
+    }
+    .hero-title .accent { color: var(--accent); }
+    .hero-tagline {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 1.4rem;
+      color: var(--ink-mid);
+      margin-bottom: 2rem;
+    }
+    .hero-desc {
+      font-size: 1rem;
+      color: var(--ink-mid);
+      max-width: 480px;
+      line-height: 1.8;
+      margin-bottom: 3rem;
+    }
+    .hero-cta {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .btn-primary {
+      display: inline-block;
+      padding: 0.9rem 2rem;
+      background: var(--accent);
+      color: var(--white);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: background 0.2s, transform 0.2s;
+    }
+    .btn-primary:hover { background: #134d8c; transform: translateY(-2px); }
+
+    .hero-right {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--ink);
+      position: relative;
+      overflow: hidden;
+      animation: fadeIn 1s 0.4s ease both;
+    }
+    .hero-right::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 70% 30%, #0d2d52 0%, var(--ink) 70%);
+    }
+
+    /* Socratic dialogue mockup */
+    .dialogue-visual {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 460px;
+      padding: 0 2rem;
+    }
+    .dialogue-card {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+    .dialogue-turn {
+      padding: 0.9rem 1.2rem;
+      border-left: 2px solid;
+      border-radius: 0 4px 4px 0;
+    }
+    .dialogue-turn.skill {
+      border-left-color: #5b9bd5;
+      background: rgba(91,155,213,0.08);
+    }
+    .dialogue-turn.human {
+      border-left-color: rgba(255,255,255,0.25);
+      background: rgba(255,255,255,0.03);
+      margin-left: 1.4rem;
+    }
+    .dialogue-role {
+      font-size: 0.65rem;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 0.4rem;
+    }
+    .dialogue-turn.skill .dialogue-role { color: #7ab8e8; }
+    .dialogue-turn.human .dialogue-role { color: rgba(255,255,255,0.35); }
+    .dialogue-text {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 1rem;
+      line-height: 1.5;
+      color: rgba(255,255,255,0.88);
+    }
+    .dialogue-turn.human .dialogue-text {
+      font-family: 'DM Sans', sans-serif;
+      font-style: normal;
+      font-size: 0.92rem;
+      color: rgba(255,255,255,0.65);
+    }
+    .dialogue-result {
+      margin-top: 0.4rem;
+      text-align: center;
+      font-size: 0.78rem;
+      letter-spacing: 0.04em;
+      color: #7ab8e8;
+      border: 1px solid rgba(91,155,213,0.35);
+      border-radius: 999px;
+      padding: 0.6rem 1.2rem;
+    }
+
+    .hero-stat-bar {
+      position: absolute;
+      bottom: 3rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2;
+      display: flex;
+      gap: 3rem;
+    }
+    .hero-stat { text-align: center; }
+    .hero-stat-num {
+      font-family: 'DM', serif;
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--white);
+      display: block;
+    }
+    .hero-stat-label {
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.45);
+    }
+
+    /* ── SECTION SHARED ── */
+    section { padding: 7rem 4rem; }
+    .section-inner { max-width: 1080px; margin: 0 auto; }
+    .section-label {
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+    .section-label::before {
+      content: '';
+      display: inline-block;
+      width: 1.5rem;
+      height: 1px;
+      background: var(--accent);
+    }
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 3.5vw, 3rem);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin-bottom: 1.5rem;
+    }
+    .section-lead {
+      font-size: 1.1rem;
+      color: var(--ink-mid);
+      max-width: 680px;
+      line-height: 1.8;
+    }
+    hr.rule {
+      border: none;
+      border-top: 1px solid var(--rule);
+      margin: 0;
+    }
+
+    /* ── MAIEUTIC / PATTERNS ── */
+    .maieutic-section { background: var(--white); }
+    .patterns-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0;
+      margin-top: 4rem;
+      border: 1px solid var(--rule);
+    }
+    .pattern-card {
+      padding: 2.5rem;
+      border-right: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.5s ease, transform 0.5s ease, background 0.2s;
+    }
+    .pattern-card.visible { opacity: 1; transform: translateY(0); }
+    .pattern-card:hover { background: var(--paper); }
+    .pattern-card:nth-child(2n) { border-right: none; }
+    .pattern-card:nth-child(3), .pattern-card:nth-child(4) { border-bottom: none; }
+    .pattern-num {
+      font-family: 'DM', serif;
+      font-size: 3rem;
+      font-weight: 900;
+      color: var(--accent-light);
+      line-height: 1;
+      margin-bottom: 0.8rem;
+    }
+    .pattern-title {
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--ink);
+      margin-bottom: 0.6rem;
+    }
+    .pattern-question {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 1.05rem;
+      color: var(--accent);
+      margin-bottom: 0.8rem;
+      line-height: 1.4;
+    }
+    .pattern-desc {
+      font-size: 0.92rem;
+      color: var(--ink-light);
+      line-height: 1.7;
+    }
+
+    /* ── TETRAHEDRON MAP ── */
+    .map-section { background: var(--paper-warm); }
+    .map-layout {
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 4rem;
+      align-items: start;
+      margin-top: 4rem;
+    }
+    .map-visual {
+      position: sticky;
+      top: 8rem;
+      background: var(--white);
+      border: 1px solid var(--rule);
+      padding: 2rem;
+    }
+    .map-visual svg { width: 100%; height: auto; }
+
+    .edge-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      background: var(--rule);
+      border: 1px solid var(--rule);
+    }
+    .edge-card {
+      background: var(--white);
+      padding: 1.8rem 2rem;
+      display: grid;
+      grid-template-columns: 2.6rem 1fr;
+      gap: 1.2rem;
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.5s ease, transform 0.5s ease, background 0.2s;
+    }
+    .edge-card.visible { opacity: 1; transform: translateY(0); }
+    .edge-card:hover { background: var(--paper); }
+    .edge-num {
+      width: 2.6rem;
+      height: 2.6rem;
+      border-radius: 50%;
+      background: var(--accent-light);
+      color: var(--accent);
+      font-family: 'DM', serif;
+      font-weight: 700;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .edge-pair {
+      font-size: 0.68rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.3rem;
+    }
+    .edge-role {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 0.2rem;
+    }
+    .edge-skill {
+      font-size: 0.82rem;
+      color: var(--ink-light);
+      margin-bottom: 0.6rem;
+    }
+    .edge-desc {
+      font-size: 0.9rem;
+      color: var(--ink-mid);
+      line-height: 1.6;
+      margin-bottom: 0.7rem;
+    }
+    .edge-question {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 0.92rem;
+      color: var(--accent);
+      line-height: 1.5;
+    }
+
+    /* ── TECH CHAIN (condensed) ── */
+    .chain-section { background: var(--white); padding: 5rem 4rem; }
+    .chain-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: stretch;
+      gap: 0;
+      margin-top: 3rem;
+    }
+    .chain-chip {
+      flex: 1 1 140px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      padding: 1.2rem 1.4rem;
+      border: 1px solid var(--rule);
+      background: var(--paper);
+    }
+    .chain-chip + .chain-chip { border-left: none; }
+    .chain-chip-tech {
+      font-size: 0.68rem;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .chain-chip-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .chain-chip-desc {
+      font-size: 0.78rem;
+      color: var(--ink-light);
+      line-height: 1.5;
+    }
+    .chain-note {
+      margin-top: 1.5rem;
+      font-size: 0.9rem;
+      font-style: italic;
+      color: var(--ink-light);
+      max-width: 680px;
+    }
+
+    /* ── CTA ── */
+    .cta-section {
+      background: var(--ink);
+      text-align: center;
+      padding: 8rem 4rem;
+    }
+    .cta-section .section-label { justify-content: center; color: #7ab8e8; }
+    .cta-section .section-label::before { background: #7ab8e8; }
+    .cta-section .section-title { margin: 1rem 0 1.5rem; color: var(--white); }
+    .cta-section .section-lead { margin: 0 auto 3rem; color: rgba(255,255,255,0.6); }
+    .cta-btns { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--ink);
+      color: rgba(255,255,255,0.4);
+      text-align: center;
+      padding: 2.5rem 4rem;
+      font-size: 0.82rem;
+      letter-spacing: 0.04em;
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+    footer a { color: rgba(255,255,255,0.5); text-decoration: none; }
+    footer a:hover { color: var(--white); }
+
+    .section-lead a { color: var(--accent); }
+    .chain-links { margin-top: 4rem; }
+    .chain-links .edge-skill { margin-bottom: 0; }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      nav { padding: 1rem 1.5rem; }
+      .nav-links { display: none; }
+      .hero { grid-template-columns: 1fr; }
+      .hero-right { min-height: 420px; padding: 3rem 0 9rem; }
+      .hero-left { padding: 6rem 2rem 3rem; }
+      section { padding: 5rem 2rem; }
+      .chain-section { padding: 4rem 2rem; }
+      .patterns-grid { grid-template-columns: 1fr; }
+      .pattern-card { border-right: none !important; }
+      .pattern-card:last-child { border-bottom: none; }
+      .map-layout { grid-template-columns: 1fr; gap: 2.5rem; }
+      .map-visual { position: static; }
+      .edge-card { grid-template-columns: 2.2rem 1fr; }
+      .chain-chip { flex: 1 1 100%; border-left: 1px solid var(--rule) !important; }
+      .chain-chip + .chain-chip { border-top: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="https://www.3se.info/index.html">
+    <svg width="28" height="28" viewBox="0 0 340 340" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:inline-block;vertical-align:middle;margin-right:8px;">
+      <g stroke="#1a5faa" stroke-width="14" stroke-linejoin="round">
+        <line x1="170" y1="30" x2="50"  y2="270"/>
+        <line x1="170" y1="30" x2="290" y2="270"/>
+        <line x1="170" y1="30" x2="170" y2="220"/>
+        <line x1="50"  y1="270" x2="290" y2="270"/>
+        <line x1="50"  y1="270" x2="170" y2="220"/>
+        <line x1="290" y1="270" x2="170" y2="220"/>
+      </g>
+      <g stroke="#1a5faa" stroke-width="8" stroke-dasharray="18 12" opacity="0.45">
+        <line x1="170" y1="148" x2="50"  y2="270"/>
+        <line x1="170" y1="148" x2="290" y2="270"/>
+        <line x1="170" y1="148" x2="170" y2="220"/>
+      </g>
+      <circle cx="170" cy="30"  r="14" fill="#1a5faa"/>
+      <circle cx="50"  cy="270" r="10" fill="#1a5faa" opacity="0.7"/>
+      <circle cx="290" cy="270" r="10" fill="#1a5faa" opacity="0.7"/>
+      <circle cx="170" cy="220" r="10" fill="#1a5faa" opacity="0.7"/>
+    </svg>3<span>SE</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="https://www.3se.info/index.html#why">Why 3SE</a></li>
+    <li><a href="https://www.3se.info/index.html#tetrahedron">Tetrahedron</a></li>
+    <li><a href="https://www.3se.info/index.html#contents">Contents</a></li>
+    <li><a href="https://www.3se.info/index.html#agile">Agile</a></li>
+    <li><a href="https://www.3se.info/#cta">Get started</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-left">
+    <div class="hero-eyebrow">System · Safety · Security Engineering</div>
+    <h1 class="hero-title">Engineer<br>complexity<br>in <span class="accent">one model.</span></h1>
+    <p class="hero-tagline">From question to model.</p>
+    <p class="hero-desc">
+      The 3SE toolchain puts the 3SE method to work: agent skills ask the questions, an MCP server records the answers in a model, and the 3SE ontology gives people and AI agents the same definitions.
+    </p>
+    <div class="hero-cta">
+      <a href="#meaning" class="btn-primary">Discover the toolchain</a>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <div class="dialogue-visual">
+      <div class="dialogue-card">
+        <div class="dialogue-turn skill">
+          <div class="dialogue-role">3SE business owner skill asks</div>
+          <p class="dialogue-text">What is the goal they want to achieve?</p>
+        </div>
+        <div class="dialogue-turn human">
+          <div class="dialogue-role">Business Owner answers</div>
+          <p class="dialogue-text">As an Operations Analyst, I want to detect anomalies in transaction logs in real time in order to prevent fraud losses.</p>
+        </div>
+        <div class="dialogue-turn skill">
+          <div class="dialogue-role">3SE MCP server records</div>
+          <p class="dialogue-text">add_goals → add_values → add_features → verify_model</p>
+        </div>
+        <div class="dialogue-result">→ one model, checked and drawn</div>
+      </div>
+    </div>
+    <div class="hero-stat-bar">
+      <div class="hero-stat">
+        <span class="hero-stat-num">10</span>
+        <span class="hero-stat-label">Skills</span>
+      </div>
+      <div class="hero-stat">
+        <span class="hero-stat-num">1</span>
+        <span class="hero-stat-label">Server</span>
+      </div>
+      <div class="hero-stat">
+        <span class="hero-stat-num">1</span>
+        <span class="hero-stat-label">Model</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<!-- SHARED MEANING -->
+<section class="maieutic-section" id="meaning">
+  <div class="section-inner">
+    <div class="section-label">The Principle</div>
+    <h2 class="section-title">From a question<br>to a checked model.</h2>
+    <p class="section-lead">
+      The <a href="https://www.3se.info/3se-method/">3SE method</a> draws engineering elements out through questions. The toolchain gives each answer a well-defined place to land.
+    </p>
+    <div class="patterns-grid">
+      <div class="pattern-card">
+        <div class="pattern-num">01</div>
+        <div class="pattern-title">Ontology</div>
+        <p class="pattern-question">"What do we call it?"</p>
+        <p class="pattern-desc">The 3SE ontology gives every tool the same vocabulary and the same relations, and publishes the SHACL shapes a model is checked against.</p>
+      </div>
+      <div class="pattern-card">
+        <div class="pattern-num">02</div>
+        <div class="pattern-title">Agent skills</div>
+        <p class="pattern-question">"What should we ask?"</p>
+        <p class="pattern-desc">Skills carry the 3SE method: they ask each role the questions of its analyses and lay the answers out as tables.</p>
+      </div>
+      <div class="pattern-card">
+        <div class="pattern-num">03</div>
+        <div class="pattern-title">MCP server</div>
+        <p class="pattern-question">"Where does the answer live?"</p>
+        <p class="pattern-desc">The 3SE MCP server writes the answers into one model, shared by every role: a single XML file.</p>
+      </div>
+      <div class="pattern-card">
+        <div class="pattern-num">04</div>
+        <div class="pattern-title">Verification and views</div>
+        <p class="pattern-question">"Does it hold together?"</p>
+        <p class="pattern-desc">The model is checked against its schema, its semantic rules and the ontology shapes, then views are drawn as diagrams.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<!-- CHAIN -->
+<section class="map-section" id="chain">
+  <div class="section-inner">
+    <div class="section-label">The Chain</div>
+    <h2 class="section-title">People and AI agents<br>on one toolchain.</h2>
+    <p class="section-lead">
+      Each link brings definitions, understanding, or both. The <a href="https://www.3se.info/3se-method/">3SE method</a> gives the questions; the toolchain keeps the answers meaningful from one link to the next.
+    </p>
+    <div class="edge-list chain-links">
+      <div class="edge-card">
+        <div class="edge-num">1</div>
+        <div>
+          <div class="edge-pair">Definitions</div>
+          <div class="edge-role">3SE ontology</div>
+          <p class="edge-desc">Concepts, relationships, axioms and shapes shared by every agent.</p>
+          <p class="edge-skill">What a system, a goal or a risk is, is settled once, not by each tool or each prompt.</p>
+        </div>
+      </div>
+      <div class="edge-card">
+        <div class="edge-num">2</div>
+        <div>
+          <div class="edge-pair">Understanding</div>
+          <div class="edge-role">3SE agent skills</div>
+          <p class="edge-desc">A chain of thoughts that defines each role's activity.</p>
+          <p class="edge-skill">Skills: business owner, product owner, project owner, service owner, system engineer, system architect, system configuration engineer, system quality engineer, system risk engineer and system validation engineer.</p>
+        </div>
+      </div>
+      <div class="edge-card">
+        <div class="edge-num">3</div>
+        <div>
+          <div class="edge-pair">Definitions and understanding</div>
+          <div class="edge-role">LLM</div>
+          <p class="edge-desc">It proposes, the human confirms or modifies.</p>
+          <p class="edge-skill">The human stays accountable: a decision enters the model because a person answers for it.</p>
+        </div>
+      </div>
+      <div class="edge-card">
+        <div class="edge-num">4</div>
+        <div>
+          <div class="edge-pair">Definitions</div>
+          <div class="edge-role">3SE MCP server</div>
+          <p class="edge-desc">Records the model and verifies it against the ontology shapes.</p>
+          <p class="edge-skill">A gap is reported as a warning that names the element.</p>
+        </div>
+      </div>
+      <div class="edge-card">
+        <div class="edge-num">5</div>
+        <div>
+          <div class="edge-pair">Understanding</div>
+          <div class="edge-role">3SE model</div>
+          <p class="edge-desc">One file every role reads and discusses.</p>
+          <p class="edge-skill">What one role records, the next one builds on.</p>
+        </div>
+      </div>
+    </div>
+    <p class="section-lead" style="margin-top: 3rem;">
+      <strong>Shared understanding, between people:</strong> roles hand over one model and agree on what each step means.
+    </p>
+    <p class="section-lead">
+      <strong>Shared definitions, between AI agents:</strong> agents work from the same ontology, so a concept has the same definition for each of them.
+    </p>
+  </div>
+</section>
+
+<hr class="rule">
+
+<!-- MCP SERVER -->
+<section class="chain-section" id="server">
+  <div class="section-inner">
+    <div class="section-label">The Model</div>
+    <h2 class="section-title" style="font-size: clamp(1.6rem, 2.5vw, 2.2rem);">One server, one model, every role.</h2>
+    <p class="section-lead" style="font-size: 1rem;">
+      The 3SE MCP server speaks the Model Context Protocol, so an AI assistant can build, query and verify a 3SE model directly. What one role records, the next one builds on.
+    </p>
+    <div class="chain-strip">
+      <div class="chain-chip">
+        <div class="chain-chip-tech">Build</div>
+        <div class="chain-chip-name">Model</div>
+        <p class="chain-chip-desc">Goals, values, features, activities, functions, architectures, requirements, risks and opportunities</p>
+      </div>
+      <div class="chain-chip">
+        <div class="chain-chip-tech">Trace</div>
+        <div class="chain-chip-name">Decisions</div>
+        <p class="chain-chip-desc">The rationale behind a choice, the elements it impacts and who made it</p>
+      </div>
+      <div class="chain-chip">
+        <div class="chain-chip-tech">Check</div>
+        <div class="chain-chip-name">Verify</div>
+        <p class="chain-chip-desc">Schema and semantic rules, with the ontology shapes reported as warnings</p>
+      </div>
+      <div class="chain-chip">
+        <div class="chain-chip-tech">Draw</div>
+        <div class="chain-chip-name">Diagrams</div>
+        <p class="chain-chip-desc">Context, chain, decomposition, tree, inheritance, sequence and state machine</p>
+      </div>
+    </div>
+    <p class="chain-note">The server is evaluated on reference cases: the model an agent builds with it is compared with the expected model and diagrams.</p>
+  </div>
+</section>
+
+<hr class="rule">
+
+<!-- EXISTING TOOLS -->
+<section class="chain-section" id="deployments">
+  <div class="section-inner">
+    <div class="section-label">Your Tools</div>
+    <h2 class="section-title" style="font-size: clamp(1.6rem, 2.5vw, 2.2rem);">3SE in the tools you already use.</h2>
+    <p class="section-lead" style="font-size: 1rem;">
+      The ontology is independent of any tool, so 3SE can also be deployed in commercial engineering environments.
+    </p>
+    <div class="chain-strip">
+      <div class="chain-chip">
+        <div class="chain-chip-tech">MBSE</div>
+        <div class="chain-chip-name"><a href="https://k-inside.com/en/products/" target="_blank" rel="noopener" style="color: inherit;"><img src="arkitect.png" alt="" width="24" height="24" style="vertical-align: middle; margin-right: 0.5rem; object-fit: contain;">arKItect ↗</a></div>
+        <p class="chain-chip-desc">Views and rules of an arKItect model implement the concepts of the 3SE ontology</p>
+      </div>
+      <div class="chain-chip">
+        <div class="chain-chip-tech">Requirements</div>
+        <div class="chain-chip-name"><a href="https://www.jamasoftware.com/platform/jama-connect/" target="_blank" rel="noopener" style="color: inherit;"><img src="jama-connect.png" alt="" width="24" height="24" style="vertical-align: middle; margin-right: 0.5rem; object-fit: contain;">Jama Connect ↗</a></div>
+        <p class="chain-chip-desc">Item types and traceability relations mapped to the concepts of the 3SE ontology</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<!-- CTA -->
+<section class="cta-section" id="cta">
+  <div class="section-inner">
+    <div class="section-label" style="justify-content: center;">Get Started</div>
+    <h2 class="section-title">Ready to engineer<br>with one voice?</h2>
+    <p class="section-lead">
+      3SE is community-driven. Explore the framework, the language, and the tooling — and join the movement toward risk-centric integrative engineering.
+    </p>
+    <div class="cta-btns">
+      <a href="https://www.3se.info/3se-method/" class="btn-primary">Explore the Method ↗</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>© 2022 3SE — System, Safety & Security Engineering &nbsp;·&nbsp; <a href="https://www.3se.info/">www.3se.info</a></p>
+</footer>
+
+<script>
+  // Scroll-triggered reveal
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), entry.target.dataset.delay || 0);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('.pattern-card, .edge-card').forEach((el, i) => {
+    el.dataset.delay = (i % 4) * 100;
+    observer.observe(el);
+  });
+</script>
+
+</body>
+</html>
