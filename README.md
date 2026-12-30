@@ -9,7 +9,7 @@ The 3SE toolchain puts the [3SE method](https://www.3se.info/3se-method/) to wor
 1. **Ontology** — gives every tool the same vocabulary and the same relations, and publishes the SHACL shapes a model is checked against.
 2. **Agent skills** — Skills carry the 3SE method: they ask each role the questions of its analyses and lay the answers out as tables.
 3. **MCP server** — writes the answers into one model, shared by every role: a single XML file.
-4. **Verification and views** — the model is checked against its schema, its semantic rules and the ontology shapes, then views are drawn as diagrams.
+4. **Verification and views** — the model is checked against its schema, its semantic rules and the ontology shapes, then views are rendered as diagrams.
 
 ## People and AI Agents on One Toolchain
 
@@ -25,7 +25,7 @@ The skills cover the business owner, product owner, project owner, service owner
 
 ## One Server, One Model, Every Role
 
-The 3SE MCP server speaks the Model Context Protocol, so an AI assistant can build, query and verify a 3SE model directly. It records decisions with their rationale, checks the model and draws its diagrams. It is evaluated on reference cases.
+The 3SE MCP server speaks the Model Context Protocol, so an AI assistant can build, query and verify a 3SE model directly. It records decisions with their rationale, checks the model and renders its diagrams. It is evaluated on reference cases.
 
 ## 3SE in the Tools You Already Use
 
